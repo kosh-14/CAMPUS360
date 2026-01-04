@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Navigation System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f5ff;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            min-height: 0;
+        }
+        
+        .map-container {
+            flex: 1;
+            min-width: 700px;
+            padding: 20px;
+            background-color: #f9fafc;
+            border-right: 1px solid #eaeaea;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .info-panel {
+            flex: 0 0 500px;
+            padding: 20px;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .info-panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        
+        .info-panel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .info-panel-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .info-panel-content::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+        
+        .map-wrapper {
+            flex: 1;
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            min-height: 0;
+        }
+        
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .map-title {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+        
+        .info-section {
+            margin-bottom: 25px;
+        }
+        
+        .info-section h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+        
+        .info-section h2 i {
+            margin-right: 10px;
+        }
+        
+        .location-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .location-details.active {
+            display: block;
+        }
+        
+        .location-details h3 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        
+        .location-details h3 i {
+            margin-right: 10px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        select, button {
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 0.95rem;
+        }
+        
+        select {
+            background-color: white;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        .btn-secondary {
+            background-color: #2ecc71;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-purple {
+            background-color: #9b59b6;
+        }
+        
+        .btn-purple:hover {
+            background-color: #8e44ad;
+        }
+        
+        .btn-orange {
+            background-color: #e67e22;
+        }
+        
+        .btn-orange:hover {
+            background-color: #d35400;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 12px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .user-icon {
+            width: 45px;
+            height: 45px;
+            background-color: #9b59b6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .user-details h3 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .directions-result {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .directions-result.active {
+            display: block;
+        }
+        
+        .directions-result h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .step-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+        
+        .step-item {
+            padding: 8px;
+            margin-bottom: 6px;
+            background-color: white;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+            font-size: 0.9rem;
+        }
+        
+        .step-item.active {
+            background-color: #e3f2fd;
+            border-left-color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .step-item.completed {
+            opacity: 0.7;
+            border-left-color: #95a5a6;
+        }
+        
+        .navigation-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background-color: #e3f2fd;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+        
+        .progress-bar {
+            flex-grow: 1;
+            height: 8px;
+            background-color: #ddd;
+            border-radius: 5px;
+            margin: 0 12px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #2ecc71;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: #2ecc71;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            border-top: 1px solid #eaeaea;
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+        
+        /* Events Schedule Styles */
+        .events-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .event-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid #e74c3c;
+        }
+        
+        .event-card.hackathon {
+            border-left-color: #3498db;
+        }
+        
+        .event-card.concert {
+            border-left-color: #9b59b6;
+        }
+        
+        .event-card.fair {
+            border-left-color: #f39c12;
+        }
+        
+        .event-card h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .event-date {
+            background-color: #e74c3c;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .event-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+        
+        .event-reminder {
+            background-color: #e8f4fc;
+            border-radius: 5px;
+            padding: 8px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Timetable Styles */
+        .timetable-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .timetable-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .timetable-card.upcoming {
+            border-left-color: #e74c3c;
+        }
+        
+        .timetable-card h4 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .exam-date {
+            background-color: #2ecc71;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .exam-details {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 8px;
+        }
+        
+        .exam-reminder {
+            background-color: #e8f4fc;
+            border-radius: 5px;
+            padding: 8px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .reminder-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .reminder-btn {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .reminder-btn.set {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .reminder-btn.remove {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .reminder-btn.gemini {
+            background-color: #4285f4;
+            color: white;
+        }
+        
+        /* Gemini AI Section */
+        .gemini-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .gemini-container.active {
+            display: block;
+        }
+        
+        .gemini-response {
+            background-color: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .gemini-loading {
+            display: none;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .gemini-loading.active {
+            display: block;
+        }
+        
+        /* Stats Badges */
+        .stats-badge {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+        
+        .stats-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background-color: #e8f4fc;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .stat-item i {
+            color: #3498db;
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .map-container, .info-panel {
+                width: 100%;
+                min-width: 100%;
+            }
+            
+            .map-container {
+                border-right: none;
+                border-bottom: 1px solid #eaeaea;
+                height: 500px;
+            }
+            
+            .info-panel {
+                height: auto;
+                max-height: 400px;
+            }
+        }
+        
+        /* Custom markers on the map */
+        .custom-marker {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+        
+        .custom-marker:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            z-index: 1000;
+        }
+        
+        .marker-info {
+            position: absolute;
+            background-color: white;
+            padding: 12px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            width: 220px;
+            z-index: 1000;
+            display: none;
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+        
+        .user-marker {
+            width: 30px;
+            height: 30px;
+            background-color: #9b59b6;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #9b59b6;
+        }
+        
+        .marker-canteen { background-color: #e74c3c; }
+        .marker-library { background-color: #3498db; }
+        .marker-class { background-color: #2ecc71; }
+        .marker-event { background-color: #f39c12; }
+        .marker-auditorium { background-color: #9b59b6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-map-marked-alt"></i> Campus Navigation System</h1>
+            <p class="subtitle">Interactive campus map with navigation, events schedule, and timetable</p>
+        </header>
+        
+        <div class="content">
+            <div class="map-container">
+                <h2 class="map-title">Interactive Campus Map</h2>
+                <div class="map-wrapper">
+                    <div id="map"></div>
+                    <!-- Custom markers will be added here by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="info-panel-content">
+                    <div class="connection-status">
+                        <div class="status-indicator"></div>
+                        <span id="statusText">Connected - Loading data...</span>
+                    </div>
+                    
+                    <div class="user-info">
+                        <div class="user-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-details">
+                            <h3 id="userName">You</h3>
+                            <p id="userPosition">Position: Click on map to set</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h2><i class="fas fa-info-circle"></i> Location Details</h2>
+                        <div class="location-details active" id="locationDetails">
+                            <h3><i class="fas fa-utensils"></i> Campus Canteen</h3>
+                            <p><strong>Description:</strong> Main dining facility with multiple food stations</p>
+                            <p><strong>Opening Hours:</strong> 7:00 AM - 9:00 PM</p>
+                            <p><strong>Address:</strong> 123 Campus Drive, University Campus</p>
+                        </div>
+                    </div>
+                    
+                    <div class="info-section">
+                        <h2><i class="fas fa-directions"></i> Navigation</h2>
+                        <div class="controls">
+                            <select id="fromLocation">
+                                <option value="current">Current Location</option>
+                                <option value="canteen">Canteen</option>
+                                <option value="library">Main Library</option>
+                                <option value="class">Class Building</option>
+                                <option value="event">Event Ground</option>
+                                <option value="auditorium">Auditorium</option>
+                            </select>
+                            
+                            <select id="toLocation">
+                                <option value="">Select destination</option>
+                                <option value="canteen">Canteen</option>
+                                <option value="library">Main Library</option>
+                                <option value="class">Class Building</option>
+                                <option value="event">Event Ground</option>
+                                <option value="auditorium">Auditorium</option>
+                            </select>
+                            
+                            <div style="display: flex; gap: 10px;">
+                                <button id="getDirections" class="btn-secondary">
+                                    <i class="fas fa-route"></i> Get Directions
+                                </button>
+                                <button id="simulateMovement">
+                                    <i class="fas fa-walking"></i> Simulate Walk
+                                </button>
+                            </div>
+                            
+                            <button id="stopNavigation" class="btn-danger" disabled>
+                                <i class="fas fa-stop-circle"></i> Stop Navigation
+                            </button>
+                        </div>
+                        
+                        <div class="navigation-status" id="navigationStatus" style="display: none;">
+                            <span id="currentStep">Step 0/0</span>
+                            <div class="progress-bar">
+                                <div class="progress" id="navigationProgress"></div>
+                            </div>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        
+                        <div class="directions-result" id="directionsResult">
+                            <h3><i class="fas fa-map-signs"></i> Route Directions</h3>
+                            <div class="step-list" id="stepList"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Events Schedule Section -->
+                    <div class="info-section">
+                        <h2><i class="fas fa-calendar-alt"></i> Events Schedule 
+                            <span class="stats-badge" id="eventsCount">0</span>
+                        </h2>
+                        <div class="stats-container" id="eventsStats"></div>
+                        <div class="events-container" id="eventsContainer">
+                            <div class="loading-message">
+                                <i class="fas fa-spinner fa-spin"></i> Loading events...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Midsems Timetable Section -->
+                    <div class="info-section">
+                        <h2><i class="fas fa-calendar-check"></i> Midsems Timetable 
+                            <span class="stats-badge" id="timetableCount">0</span>
+                        </h2>
+                        <div class="stats-container" id="timetableStats"></div>
+                        <div class="timetable-container" id="timetableContainer">
+                            <div class="loading-message">
+                                <i class="fas fa-spinner fa-spin"></i> Loading timetable...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Gemini AI Section -->
+                    <div class="gemini-container" id="geminiContainer">
+                        <h3><i class="fas fa-robot"></i> AI Study Tips & Reminders</h3>
+                        <div class="gemini-loading" id="geminiLoading">
+                            <i class="fas fa-spinner fa-spin"></i> Generating AI suggestions...
+                        </div>
+                        <div class="gemini-response" id="geminiResponse">
+                            <!-- Gemini API response will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Campus Navigation System &copy; 2023 | All locations are fictional for demonstration</p>
+        </footer>
+    </div>
+
+    <script>
+        // Configuration - Backend URL changed to port 3004
+        const BACKEND_URL = 'http://localhost:3004';
+        
+        // Campus locations data
+        const campusLocations = {
+            canteen: {
+                name: "Campus Canteen",
+                description: "Main dining facility with multiple food stations",
+                hours: "7:00 AM - 9:00 PM",
+                address: "123 Campus Drive, University Campus",
+                icon: "fa-utensils",
+                position: { x: 25, y: 65 }
+            },
+            library: {
+                name: "Main Library",
+                description: "Central library with study spaces and digital resources",
+                hours: "24/7 during exam periods",
+                address: "456 Academic Way, University Campus",
+                icon: "fa-book",
+                position: { x: 70, y: 25 }
+            },
+            class: {
+                name: "Class Building",
+                description: "Primary academic building with lecture halls and classrooms",
+                hours: "6:00 AM - 11:00 PM",
+                address: "789 Education Street, University Campus",
+                icon: "fa-chalkboard-teacher",
+                position: { x: 50, y: 50 }
+            },
+            event: {
+                name: "Event Ground",
+                description: "Open space for campus events and activities",
+                hours: "Open 24/7",
+                address: "101 Campus Field, University Campus",
+                icon: "fa-calendar-alt",
+                position: { x: 80, y: 75 }
+            },
+            auditorium: {
+                name: "Auditorium",
+                description: "Large venue for performances and conferences",
+                hours: "8:00 AM - 10:00 PM",
+                address: "202 Performance Avenue, University Campus",
+                icon: "fa-theater-masks",
+                position: { x: 20, y: 30 }
+            }
+        };
+
+        // Global data storage
+        let eventsData = [];
+        let timetableData = [];
+        let userPosition = { x: 50, y: 50 };
+        let userMarker;
+        let campusMarkers = {};
+        let currentPath = [];
+        let currentStep = 0;
+        let isNavigating = false;
+        let movementInterval;
+
+        // Directions data
+        const directionsData = {
+            "canteen-library": [
+                "Exit the canteen through the main entrance",
+                "Turn left and walk along the Central Pathway",
+                "Pass the Class Building on your right",
+                "Continue straight for 200 meters",
+                "The Main Library will be on your left"
+            ],
+            "canteen-class": [
+                "Exit the canteen through the side door",
+                "Walk straight on the Academic Walkway",
+                "After 100 meters, turn right",
+                "The Class Building entrance is ahead"
+            ],
+            "canteen-event": [
+                "Exit the canteen through the main entrance",
+                "Turn right and follow the Campus Loop",
+                "Walk past the sports field",
+                "The Event Ground will be visible ahead"
+            ],
+            "canteen-auditorium": [
+                "Exit the canteen and turn left",
+                "Follow the pathway towards the Administration Building",
+                "Turn right at the fountain",
+                "The Auditorium is the large building with glass facade"
+            ],
+            "library-canteen": [
+                "Exit the library through the main entrance",
+                "Turn right onto Central Pathway",
+                "Walk past the Class Building on your left",
+                "Continue for 200 meters",
+                "The Canteen will be on your right"
+            ],
+            "library-class": [
+                "Exit the library through the south exit",
+                "Take the connecting bridge to the Academic Wing",
+                "Follow signs to Classroom Block",
+                "Enter through the glass doors"
+            ],
+            "library-event": [
+                "Exit the library through the main entrance",
+                "Turn left and follow the Campus Loop",
+                "Continue past the Student Center",
+                "The Event Ground will be on your right"
+            ],
+            "library-auditorium": [
+                "Exit the library through the north exit",
+                "Take the Arts Pathway",
+                "The Auditorium is the third building on the left"
+            ]
+        };
+
+        // Initialize the application
+        async function initApp() {
+            createMapBackground();
+            createCampusMarkers();
+            createUserMarker();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Load data from backend
+            await loadDataFromBackend();
+            
+            // Update initial display
+            updateUserPositionDisplay();
+            
+            // Update status
+            updateStatus('Connected - Backend API (Port 3004)');
+        }
+
+        // Load all data from backend
+        async function loadDataFromBackend() {
+            try {
+                updateStatus('Loading data from backend (port 3004)...');
+                
+                // Test backend connection first
+                const healthResponse = await fetch(`${BACKEND_URL}/api/health`);
+                if (!healthResponse.ok) {
+                    throw new Error(`Backend not responding on port 3003. Status: ${healthResponse.status}`);
+                }
+                
+                // Load events
+                const eventsResponse = await fetch(`${BACKEND_URL}/api/events`);
+                if (eventsResponse.ok) {
+                    const eventsResult = await eventsResponse.json();
+                    eventsData = eventsResult.events || [];
+                    renderEvents(eventsResult);
+                } else {
+                    throw new Error('Failed to load events');
+                }
+                
+                // Load timetable
+                const timetableResponse = await fetch(`${BACKEND_URL}/api/timetable`);
+                if (timetableResponse.ok) {
+                    const timetableResult = await timetableResponse.json();
+                    timetableData = timetableResult.timetable || [];
+                    renderTimetable(timetableResult);
+                } else {
+                    throw new Error('Failed to load timetable');
+                }
+                
+                updateStatus('Connected - Backend API (Port 3004)');
+                
+            } catch (error) {
+                console.error('Error loading from backend:', error);
+                updateStatus('Using offline data - Backend on port 3004 unavailable');
+                showNotification(`Backend not found on port 3003. Using offline mode. Error: ${error.message}`);
+                
+                // Fallback to mock data
+                loadMockData();
+            }
+        }
+
+        // Load mock data for offline mode
+        function loadMockData() {
+            // Mock events data
+            eventsData = [
+                {
+                    id: 1,
+                    name: "Annual Tech Hackathon",
+                    type: "hackathon",
+                    date: "2023-11-15",
+                    time: "9:00 AM - 6:00 PM",
+                    location: "Event Ground",
+                    description: "24-hour coding competition with prizes",
+                    reminderSet: false,
+                    reminderTime: "1 hour before"
+                },
+                {
+                    id: 2,
+                    name: "Campus Music Festival",
+                    type: "concert",
+                    date: "2023-11-20",
+                    time: "4:00 PM - 10:00 PM",
+                    location: "Event Ground",
+                    description: "Live performances by student bands",
+                    reminderSet: false,
+                    reminderTime: "2 hours before"
+                },
+                {
+                    id: 3,
+                    name: "Annual University Fair",
+                    type: "fair",
+                    date: "2023-11-25",
+                    time: "10:00 AM - 4:00 PM",
+                    location: "Event Ground",
+                    description: "Food stalls, games, and cultural performances",
+                    reminderSet: false,
+                    reminderTime: "3 hours before"
+                },
+                {
+                    id: 4,
+                    name: "Startup Pitch Competition",
+                    type: "hackathon",
+                    date: "2023-12-05",
+                    time: "2:00 PM - 5:00 PM",
+                    location: "Auditorium",
+                    description: "Student startup ideas competition",
+                    reminderSet: false,
+                    reminderTime: "30 minutes before"
+                }
+            ];
+            
+            // Mock timetable data
+            timetableData = [
+                {
+                    id: 1,
+                    subject: "Computer Science",
+                    code: "CS101",
+                    date: "2023-11-10",
+                    time: "9:00 AM - 12:00 PM",
+                    venue: "Class Building - Room 301",
+                    reminderSet: false,
+                    reminderTime: "1 day before"
+                },
+                {
+                    id: 2,
+                    subject: "Mathematics",
+                    code: "MATH202",
+                    date: "2023-11-12",
+                    time: "2:00 PM - 5:00 PM",
+                    venue: "Class Building - Room 205",
+                    reminderSet: true,
+                    reminderTime: "2 hours before"
+                },
+                {
+                    id: 3,
+                    subject: "Physics",
+                    code: "PHY301",
+                    date: "2023-11-14",
+                    time: "10:00 AM - 1:00 PM",
+                    venue: "Class Building - Room 102",
+                    reminderSet: false,
+                    reminderTime: "1 day before"
+                },
+                {
+                    id: 4,
+                    subject: "Engineering Design",
+                    code: "ENG401",
+                    date: "2023-11-16",
+                    time: "9:00 AM - 12:00 PM",
+                    venue: "Class Building - Room 401",
+                    reminderSet: true,
+                    reminderTime: "3 hours before"
+                }
+            ];
+            
+            // Render with mock stats
+            renderEvents({
+                events: eventsData,
+                stats: {
+                    total: 4,
+                    upcoming: 2,
+                    hackathons: 2,
+                    concerts: 1,
+                    fairs: 1
+                }
+            });
+            
+            renderTimetable({
+                timetable: timetableData,
+                stats: {
+                    total: 4,
+                    upcoming: 3,
+                    remindersSet: 2
+                }
+            });
+        }
+
+        // Update connection status
+        function updateStatus(message) {
+            document.getElementById('statusText').textContent = message;
+        }
+
+        // Create map background with grid
+        function createMapBackground() {
+            const map = document.getElementById('map');
+            map.style.backgroundImage = `
+                linear-gradient(to right, #e6f2ff 1px, transparent 1px),
+                linear-gradient(to bottom, #e6f2ff 1px, transparent 1px)
+            `;
+            map.style.backgroundSize = '50px 50px';
+            map.style.backgroundColor = '#f0f9ff';
+            map.style.position = 'relative';
+            
+            // Add some decorative elements
+            addMapDecorations(map);
+        }
+
+        // Add decorative elements to the map
+        function addMapDecorations(map) {
+            // Add pathways
+            const pathways = [
+                { x1: 25, y1: 65, x2: 70, y2: 25, width: 6, color: '#bdc3c7' },
+                { x1: 50, y1: 50, x2: 80, y2: 75, width: 6, color: '#bdc3c7' },
+                { x1: 20, y1: 30, x2: 50, y2: 50, width: 6, color: '#bdc3c7' }
+            ];
+            
+            pathways.forEach(path => {
+                const pathEl = document.createElement('div');
+                pathEl.style.position = 'absolute';
+                pathEl.style.left = `${Math.min(path.x1, path.x2)}%`;
+                pathEl.style.top = `${Math.min(path.y1, path.y2)}%`;
+                pathEl.style.width = `${Math.abs(path.x2 - path.x1)}%`;
+                pathEl.style.height = `${Math.abs(path.y2 - path.y1)}%`;
+                pathEl.style.backgroundColor = path.color;
+                pathEl.style.borderRadius = '3px';
+                pathEl.style.transformOrigin = '0 0';
+                
+                // Calculate angle
+                const angle = Math.atan2(path.y2 - path.y1, path.x2 - path.x1) * 180 / Math.PI;
+                pathEl.style.transform = `rotate(${angle}deg)`;
+                pathEl.style.zIndex = '1';
+                
+                map.appendChild(pathEl);
+            });
+            
+            // Add labels
+            const labels = [
+                { x: 45, y: 58, text: "Central Plaza", color: "#7f8c8d" },
+                { x: 10, y: 90, text: "North Gate", color: "#7f8c8d" },
+                { x: 90, y: 10, text: "East Gate", color: "#7f8c8d" }
+            ];
+            
+            labels.forEach(label => {
+                const labelEl = document.createElement('div');
+                labelEl.style.position = 'absolute';
+                labelEl.style.left = `${label.x}%`;
+                labelEl.style.top = `${label.y}%`;
+                labelEl.style.transform = 'translate(-50%, -50%)';
+                labelEl.style.color = label.color;
+                labelEl.style.fontSize = '12px';
+                labelEl.style.fontWeight = 'bold';
+                labelEl.style.zIndex = '1';
+                labelEl.textContent = label.text;
+                map.appendChild(labelEl);
+            });
+        }
+
+        // Create campus location markers
+        function createCampusMarkers() {
+            const map = document.getElementById('map');
+            
+            Object.keys(campusLocations).forEach(key => {
+                const location = campusLocations[key];
+                
+                // Create marker element
+                const marker = document.createElement('div');
+                marker.className = `custom-marker marker-${key}`;
+                marker.innerHTML = `<i class="fas ${location.icon}"></i>`;
+                marker.style.left = `${location.position.x}%`;
+                marker.style.top = `${location.position.y}%`;
+                marker.dataset.location = key;
+                
+                // Create info tooltip
+                const infoTooltip = document.createElement('div');
+                infoTooltip.className = 'marker-info';
+                infoTooltip.innerHTML = `
+                    <h3 style="margin: 0 0 8px; color: #2c3e50;">
+                        <i class="fas ${location.icon}"></i> ${location.name}
+                    </h3>
+                    <p style="margin: 5px 0; font-size: 0.85rem;">${location.description}</p>
+                    <p style="margin: 5px 0; font-size: 0.85rem;"><strong>Hours:</strong> ${location.hours}</p>
+                    <button onclick="setDestination('${key}')" style="margin-top: 8px; padding: 5px 10px; background-color: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">
+                        Navigate Here
+                    </button>
+                `;
+                
+                // Position the tooltip
+                infoTooltip.style.left = location.position.x > 50 ? '-230px' : '50px';
+                infoTooltip.style.top = location.position.y > 50 ? '-100px' : '50px';
+                
+                // Add hover events
+                marker.addEventListener('mouseenter', () => {
+                    infoTooltip.style.display = 'block';
+                    updateLocationDetails(key);
+                });
+                
+                marker.addEventListener('mouseleave', () => {
+                    infoTooltip.style.display = 'none';
+                });
+                
+                // Add click event for setting as start location
+                marker.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    userPosition = { x: location.position.x, y: location.position.y };
+                    updateUserMarker();
+                    updateUserPositionDisplay();
+                    document.getElementById('fromLocation').value = key;
+                });
+                
+                // Add to map
+                marker.appendChild(infoTooltip);
+                map.appendChild(marker);
+                
+                // Store reference
+                campusMarkers[key] = { element: marker, tooltip: infoTooltip };
+            });
+        }
+
+        // Create user marker
+        function createUserMarker() {
+            const map = document.getElementById('map');
+            
+            userMarker = document.createElement('div');
+            userMarker.className = 'custom-marker user-marker';
+            userMarker.innerHTML = '<i class="fas fa-user"></i>';
+            userMarker.style.left = `${userPosition.x}%`;
+            userMarker.style.top = `${userPosition.y}%`;
+            userMarker.style.zIndex = '1000';
+            
+            // Make user marker draggable
+            userMarker.style.cursor = 'move';
+            makeDraggable(userMarker);
+            
+            map.appendChild(userMarker);
+        }
+
+        // Make element draggable
+        function makeDraggable(element) {
+            let isDragging = false;
+            let offset = { x: 0, y: 0 };
+            
+            element.addEventListener('mousedown', startDrag);
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+            
+            function startDrag(e) {
+                if (isNavigating) return; // Don't allow dragging during navigation
+                
+                isDragging = true;
+                const rect = element.getBoundingClientRect();
+                offset.x = e.clientX - rect.left;
+                offset.y = e.clientY - rect.top;
+                element.style.zIndex = '10000';
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                
+                const map = document.getElementById('map');
+                const mapRect = map.getBoundingClientRect();
+                
+                // Calculate new position
+                let x = e.clientX - mapRect.left - offset.x;
+                let y = e.clientY - mapRect.top - offset.y;
+                
+                // Constrain to map bounds
+                x = Math.max(0, Math.min(x, mapRect.width - element.offsetWidth));
+                y = Math.max(0, Math.min(y, mapRect.height - element.offsetHeight));
+                
+                // Update position
+                element.style.left = `${x}px`;
+                element.style.top = `${y}px`;
+                
+                // Convert to percentage for storage
+                userPosition.x = (x / mapRect.width) * 100;
+                userPosition.y = (y / mapRect.height) * 100;
+                
+                updateUserPositionDisplay();
+            }
+            
+            function stopDrag() {
+                isDragging = false;
+                element.style.zIndex = '1000';
+            }
+        }
+
+        // Update user marker position
+        function updateUserMarker() {
+            if (userMarker) {
+                userMarker.style.left = `${userPosition.x}%`;
+                userMarker.style.top = `${userPosition.y}%`;
+            }
+        }
+
+        // Render events with stats
+        function renderEvents(data) {
+            const eventsContainer = document.getElementById('eventsContainer');
+            const eventsStats = document.getElementById('eventsStats');
+            const eventsCount = document.getElementById('eventsCount');
+            
+            // Update count badge
+            eventsCount.textContent = data.stats?.total || data.events?.length || 0;
+            
+            // Render stats
+            if (data.stats) {
+                eventsStats.innerHTML = `
+                    <div class="stat-item">
+                        <i class="fas fa-calendar"></i> Total: ${data.stats.total}
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-clock"></i> Upcoming: ${data.stats.upcoming}
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-laptop-code"></i> Hackathons: ${data.stats.hackathons}
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-music"></i> Concerts: ${data.stats.concerts}
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-utensils"></i> Fairs: ${data.stats.fairs}
+                    </div>
+                `;
+            }
+            
+            // Render events
+            if (!data.events || data.events.length === 0) {
+                eventsContainer.innerHTML = '<p>No events scheduled.</p>';
+                return;
+            }
+            
+            eventsContainer.innerHTML = '';
+            
+            data.events.forEach(event => {
+                const eventCard = document.createElement('div');
+                eventCard.className = `event-card ${event.type}`;
+                eventCard.innerHTML = `
+                    <h4>${event.name} <span class="event-date">${formatDate(event.date)}</span></h4>
+                    <p>${event.description}</p>
+                    <div class="event-details">
+                        <span><i class="far fa-clock"></i> ${event.time}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> ${event.location}</span>
+                    </div>
+                    <div class="event-reminder" id="eventReminder-${event.id}">
+                        <span><i class="far fa-bell"></i> ${event.reminderSet ? `Reminder set for ${event.reminderTime}` : 'No reminder set'}</span>
+                        <div class="reminder-actions">
+                            <button class="reminder-btn set" onclick="toggleEventReminder(${event.id})">
+                                ${event.reminderSet ? 'Remove' : 'Set'} Reminder
+                            </button>
+                            <button class="reminder-btn gemini" onclick="getGeminiEventTips(${event.id})">
+                                <i class="fas fa-robot"></i> AI Tips
+                            </button>
+                        </div>
+                    </div>
+                `;
+                eventsContainer.appendChild(eventCard);
+            });
+            
+            // Show notification if available
+            if (data.notifications) {
+                showNotification(data.notifications);
+            }
+        }
+
+        // Render timetable with stats
+        function renderTimetable(data) {
+            const timetableContainer = document.getElementById('timetableContainer');
+            const timetableStats = document.getElementById('timetableStats');
+            const timetableCount = document.getElementById('timetableCount');
+            
+            // Update count badge
+            timetableCount.textContent = data.stats?.total || data.timetable?.length || 0;
+            
+            // Render stats
+            if (data.stats) {
+                timetableStats.innerHTML = `
+                    <div class="stat-item">
+                        <i class="fas fa-book"></i> Total: ${data.stats.total}
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-clock"></i> Upcoming: ${data.stats.upcoming}
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-bell"></i> Reminders: ${data.stats.remindersSet}
+                    </div>
+                `;
+            }
+            
+            // Render timetable
+            if (!data.timetable || data.timetable.length === 0) {
+                timetableContainer.innerHTML = '<p>No exams scheduled.</p>';
+                return;
+            }
+            
+            timetableContainer.innerHTML = '';
+            
+            data.timetable.forEach(exam => {
+                const examCard = document.createElement('div');
+                examCard.className = `timetable-card ${isUpcoming(exam.date) ? 'upcoming' : ''}`;
+                examCard.innerHTML = `
+                    <h4>${exam.subject} (${exam.code}) <span class="exam-date">${formatDate(exam.date)}</span></h4>
+                    <div class="exam-details">
+                        <span><i class="far fa-clock"></i> ${exam.time}</span>
+                        <span><i class="fas fa-map-marker-alt"></i> ${exam.venue}</span>
+                    </div>
+                    <div class="exam-reminder" id="examReminder-${exam.id}">
+                        <span><i class="far fa-bell"></i> ${exam.reminderSet ? `Reminder set for ${exam.reminderTime}` : 'No reminder set'}</span>
+                        <div class="reminder-actions">
+                            <button class="reminder-btn set" onclick="toggleExamReminder(${exam.id})">
+                                ${exam.reminderSet ? 'Remove' : 'Set'} Reminder
+                            </button>
+                            <button class="reminder-btn gemini" onclick="getGeminiStudyTips(${exam.id})">
+                                <i class="fas fa-robot"></i> AI Tips
+                            </button>
+                        </div>
+                    </div>
+                `;
+                timetableContainer.appendChild(examCard);
+            });
+            
+            // Show notification if available
+            if (data.notifications) {
+                showNotification(data.notifications);
+            }
+        }
+
+        // Toggle event reminder (with backend sync)
+        async function toggleEventReminder(eventId) {
+            const eventIndex = eventsData.findIndex(event => event.id === eventId);
+            if (eventIndex === -1) return;
+            
+            const newReminderStatus = !eventsData[eventIndex].reminderSet;
+            
+            try {
+                // Update backend
+                const response = await fetch(`${BACKEND_URL}/api/events/${eventId}/reminder`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reminderSet: newReminderStatus })
+                });
+                
+                if (response.ok) {
+                    // Update local data
+                    eventsData[eventIndex].reminderSet = newReminderStatus;
+                    
+                    // Update UI
+                    const reminderElement = document.getElementById(`eventReminder-${eventId}`);
+                    const button = reminderElement.querySelector('.set');
+                    
+                    if (newReminderStatus) {
+                        reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> Reminder set for ${eventsData[eventIndex].reminderTime}`;
+                        button.textContent = 'Remove Reminder';
+                        showNotification(`Reminder set for ${eventsData[eventIndex].name}`);
+                    } else {
+                        reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> No reminder set`;
+                        button.textContent = 'Set Reminder';
+                        showNotification(`Reminder removed for ${eventsData[eventIndex].name}`);
+                    }
+                } else {
+                    throw new Error('Backend update failed');
+                }
+                
+            } catch (error) {
+                console.error('Error updating event reminder:', error);
+                // Fallback to local update
+                eventsData[eventIndex].reminderSet = newReminderStatus;
+                
+                // Update UI
+                const reminderElement = document.getElementById(`eventReminder-${eventId}`);
+                const button = reminderElement.querySelector('.set');
+                
+                if (newReminderStatus) {
+                    reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> Reminder set for ${eventsData[eventIndex].reminderTime}`;
+                    button.textContent = 'Remove Reminder';
+                    showNotification(`Reminder set for ${eventsData[eventIndex].name} (offline)`);
+                } else {
+                    reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> No reminder set`;
+                    button.textContent = 'Set Reminder';
+                }
+            }
+        }
+
+        // Toggle exam reminder (with backend sync)
+        async function toggleExamReminder(examId) {
+            const examIndex = timetableData.findIndex(exam => exam.id === examId);
+            if (examIndex === -1) return;
+            
+            const newReminderStatus = !timetableData[examIndex].reminderSet;
+            
+            try {
+                // Update backend
+                const response = await fetch(`${BACKEND_URL}/api/timetable/${examId}/reminder`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ reminderSet: newReminderStatus })
+                });
+                
+                if (response.ok) {
+                    // Update local data
+                    timetableData[examIndex].reminderSet = newReminderStatus;
+                    
+                    // Update UI
+                    const reminderElement = document.getElementById(`examReminder-${examId}`);
+                    const button = reminderElement.querySelector('.set');
+                    
+                    if (newReminderStatus) {
+                        reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> Reminder set for ${timetableData[examIndex].reminderTime}`;
+                        button.textContent = 'Remove Reminder';
+                        showNotification(`Reminder set for ${timetableData[examIndex].subject} exam`);
+                    } else {
+                        reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> No reminder set`;
+                        button.textContent = 'Set Reminder';
+                        showNotification(`Reminder removed for ${timetableData[examIndex].subject} exam`);
+                    }
+                } else {
+                    throw new Error('Backend update failed');
+                }
+                
+            } catch (error) {
+                console.error('Error updating exam reminder:', error);
+                // Fallback to local update
+                timetableData[examIndex].reminderSet = newReminderStatus;
+                
+                // Update UI
+                const reminderElement = document.getElementById(`examReminder-${examId}`);
+                const button = reminderElement.querySelector('.set');
+                
+                if (newReminderStatus) {
+                    reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> Reminder set for ${timetableData[examIndex].reminderTime}`;
+                    button.textContent = 'Remove Reminder';
+                    showNotification(`Reminder set for ${timetableData[examIndex].subject} exam (offline)`);
+                } else {
+                    reminderElement.querySelector('span').innerHTML = `<i class="far fa-bell"></i> No reminder set`;
+                    button.textContent = 'Set Reminder';
+                }
+            }
+        }
+
+        // Get Gemini AI study tips for an exam
+        async function getGeminiStudyTips(examId) {
+            const examIndex = timetableData.findIndex(exam => exam.id === examId);
+            if (examIndex === -1) return;
+            
+            const exam = timetableData[examIndex];
+            
+            // Show Gemini container
+            const geminiContainer = document.getElementById('geminiContainer');
+            const geminiLoading = document.getElementById('geminiLoading');
+            const geminiResponse = document.getElementById('geminiResponse');
+            
+            geminiContainer.classList.add('active');
+            geminiLoading.classList.add('active');
+            geminiResponse.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/gemini/study-tips`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        subject: exam.subject,
+                        code: exam.code,
+                        date: exam.date,
+                        time: exam.time,
+                        venue: exam.venue
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                    const aiResponse = data.candidates[0].content.parts[0].text;
+                    // Format the response for HTML display
+                    geminiResponse.innerHTML = formatAIResponse(aiResponse);
+                } else if (data.error) {
+                    throw new Error(data.error);
+                } else {
+                    // Fallback to mock response if backend returns unexpected format
+                    geminiResponse.innerHTML = getMockStudyTips(exam);
+                }
+                
+            } catch (error) {
+                console.error('Error fetching AI tips:', error);
+                // Fallback to mock response if backend fails
+                geminiResponse.innerHTML = getMockStudyTips(exam);
+                showNotification('Using offline AI tips. Backend on port 3003 not connected.');
+            } finally {
+                geminiLoading.classList.remove('active');
+            }
+        }
+
+        // Get Gemini AI tips for an event
+        async function getGeminiEventTips(eventId) {
+            const eventIndex = eventsData.findIndex(event => event.id === eventId);
+            if (eventIndex === -1) return;
+            
+            const event = eventsData[eventIndex];
+            
+            // Show Gemini container
+            const geminiContainer = document.getElementById('geminiContainer');
+            const geminiLoading = document.getElementById('geminiLoading');
+            const geminiResponse = document.getElementById('geminiResponse');
+            
+            geminiContainer.classList.add('active');
+            geminiLoading.classList.add('active');
+            geminiResponse.innerHTML = '';
+            
+            try {
+                const response = await fetch(`${BACKEND_URL}/api/gemini/event-tips`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: event.name,
+                        type: event.type,
+                        date: event.date,
+                        time: event.time,
+                        description: event.description,
+                        location: event.location
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                    const aiResponse = data.candidates[0].content.parts[0].text;
+                    // Format the response for HTML display
+                    geminiResponse.innerHTML = formatAIResponse(aiResponse);
+                } else if (data.error) {
+                    throw new Error(data.error);
+                } else {
+                    // Fallback to mock response if backend returns unexpected format
+                    geminiResponse.innerHTML = getMockEventTips(event);
+                }
+                
+            } catch (error) {
+                console.error('Error fetching AI tips:', error);
+                // Fallback to mock response if backend fails
+                geminiResponse.innerHTML = getMockEventTips(event);
+                showNotification('Using offline AI tips. Backend on port 3003 not connected.');
+            } finally {
+                geminiLoading.classList.remove('active');
+            }
+        }
+
+        // Format AI response for HTML display
+        function formatAIResponse(text) {
+            // Convert markdown-like formatting to HTML
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n\n/g, '<br><br>')
+                .replace(/\n/g, '<br>')
+                .replace(/\- (.*?)(?=\n|$)/g, '<li>$1</li>')
+                .replace(/<li>.*?<\/li>/g, (match) => `<ul>${match}</ul>`);
+        }
+
+        // Mock study tips for offline mode
+        function getMockStudyTips(exam) {
+            return `
+                <strong>AI Study Tips for ${exam.subject} (${exam.code}):</strong><br><br>
+                
+                <strong>📚 Key Topics to Focus On:</strong>
+                <ul>
+                <li>Core concepts from lectures 1-10</li>
+                <li>Important formulas and theorems</li>
+                <li>Practice problems from textbook chapters</li>
+                <li>Previous exam questions</li>
+                </ul>
+                
+                <strong>⏰ Time Management Strategy:</strong>
+                <ul>
+                <li>Allocate 2 hours daily for focused study</li>
+                <li>Practice with past exam papers</li>
+                <li>Review class notes regularly</li>
+                <li>Create summary sheets for quick revision</li>
+                </ul>
+                
+                <strong>💡 Exam Day Tips:</strong>
+                <ul>
+                <li>Arrive 30 minutes early to ${exam.venue}</li>
+                <li>Read all questions before starting</li>
+                <li>Allocate time based on marks distribution</li>
+                <li>Review answers if time permits</li>
+                </ul>
+                
+                <strong>🧘 Stress Management:</strong>
+                <ul>
+                <li>Get 7-8 hours of sleep before exam</li>
+                <li>Eat a healthy meal</li>
+                <li>Practice deep breathing if anxious</li>
+                <li>Remember that you've prepared well!</li>
+                </ul>
+                
+                <em>Good luck with your ${exam.subject} exam on ${formatDate(exam.date)}!</em>
+            `;
+        }
+
+        // Mock event tips for offline mode
+        function getMockEventTips(event) {
+            if (event.type === 'hackathon') {
+                return `
+                    <strong>AI Preparation Tips for ${event.name}:</strong><br><br>
+                    
+                    <strong>🚀 Pre-Event Preparation:</strong>
+                    <ul>
+                    <li>Form a balanced team with diverse skills (coding, design, business)</li>
+                    <li>Research the theme/topic in advance</li>
+                    <li>Set up your development environment beforehand</li>
+                    <li>Prepare a 2-minute pitch for your project</li>
+                    </ul>
+                    
+                    <strong>💻 During the Event:</strong>
+                    <ul>
+                    <li>Start with a simple MVP (Minimum Viable Product)</li>
+                    <li>Use version control (Git) from the beginning</li>
+                    <li>Take regular breaks to avoid burnout</li>
+                    <li>Document your process for the presentation</li>
+                    </ul>
+                    
+                    <strong>🎯 Winning Strategies:</strong>
+                    <ul>
+                    <li>Focus on solving a real problem</li>
+                    <li>Prioritize functionality over perfection</li>
+                    <li>Practice your presentation multiple times</li>
+                    <li>Network with judges and other participants</li>
+                    </ul>
+                    
+                    <em>Have a great time at ${event.name} on ${formatDate(event.date)}!</em>
+                `;
+            } else if (event.type === 'concert') {
+                return `
+                    <strong>AI Tips for ${event.name}:</strong><br><br>
+                    
+                    <strong>🎵 Before the Concert:</strong>
+                    <ul>
+                    <li>Check the weather forecast and dress appropriately</li>
+                    <li>Arrive 45-60 minutes early for good spots</li>
+                    <li>Charge your phone fully and bring a power bank</li>
+                    <li>Eat before you go - concert food can be expensive</li>
+                    </ul>
+                    
+                    <strong>🎸 During the Concert:</strong>
+                    <ul>
+                    <li>Stay hydrated throughout the event</li>
+                    <li>Be respectful of others' personal space</li>
+                    <li>Take some photos/videos but enjoy the live experience</li>
+                    <li>Follow all campus safety guidelines</li>
+                    </ul>
+                    
+                    <strong>📍 After the Concert:</strong>
+                    <ul>
+                    <li>Plan your transportation in advance</li>
+                    <li>Stick with your group when leaving</li>
+                    <li>Check for any lost items</li>
+                    <li>Share your experience on social media!</li>
+                    </ul>
+                    
+                    <em>Enjoy ${event.name} on ${formatDate(event.date)}!</em>
+                `;
+            } else {
+                return `
+                    <strong>AI Tips for ${event.name}:</strong><br><br>
+                    
+                    <strong>🎪 Getting Ready:</strong>
+                    <ul>
+                    <li>Wear comfortable shoes - you'll be walking a lot</li>
+                    <li>Bring a reusable bag for any materials or freebies</li>
+                    <li>Research participating organizations in advance</li>
+                    <li>Prepare a brief self-introduction</li>
+                    </ul>
+                    
+                    <strong>🤝 Networking Strategies:</strong>
+                    <ul>
+                    <li>Visit booths that align with your interests</li>
+                    <li>Ask specific questions to representatives</li>
+                    <li>Collect business cards or contact information</li>
+                    <li>Take notes about interesting opportunities</li>
+                    </ul>
+                    
+                    <strong>📝 Follow-up Actions:</strong>
+                    <ul>
+                    <li>Connect with people on LinkedIn within 24 hours</li>
+                    <li>Send thank-you emails to key contacts</li>
+                    <li>Apply for any opportunities discussed</li>
+                    <li>Add new skills/insights to your resume</li>
+                    </ul>
+                    
+                    <em>Make the most of ${event.name} on ${formatDate(event.date)}!</em>
+                `;
+            }
+        }
+
+        // Helper function to format date
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                month: 'short', 
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        // Helper function to check if date is upcoming (within 3 days)
+        function isUpcoming(dateString) {
+            const today = new Date();
+            const targetDate = new Date(dateString);
+            const diffTime = targetDate - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays >= 0 && diffDays <= 3;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.backgroundColor = '#2c3e50';
+            notification.style.color = 'white';
+            notification.style.padding = '15px 20px';
+            notification.style.borderRadius = '8px';
+            notification.style.boxShadow = '0 5px 15px rgba(0,0,0,0.2)';
+            notification.style.zIndex = '10000';
+            notification.style.maxWidth = '300px';
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-bell" style="color: #f39c12;"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove notification after 5 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 5000);
+        }
+
+        // Update location details panel
+        function updateLocationDetails(key) {
+            const location = campusLocations[key];
+            const detailsPanel = document.getElementById('locationDetails');
+            
+            detailsPanel.innerHTML = `
+                <h3><i class="fas ${location.icon}"></i> ${location.name}</h3>
+                <p><strong>Description:</strong> ${location.description}</p>
+                <p><strong>Opening Hours:</strong> ${location.hours}</p>
+                <p><strong>Address:</strong> ${location.address}</p>
+            `;
+            detailsPanel.classList.add('active');
+        }
+
+        // Set destination from info window
+        function setDestination(destination) {
+            document.getElementById('toLocation').value = destination;
+            getDirections();
+        }
+
+        // Get directions between locations
+        function getDirections() {
+            const from = document.getElementById('fromLocation').value;
+            const to = document.getElementById('toLocation').value;
+            
+            if (!to) {
+                alert('Please select a destination');
+                return;
+            }
+            
+            if (from === 'current' && !userPosition) {
+                alert('Please set your current position by clicking on the map');
+                return;
+            }
+            
+            const fromKey = from === 'current' ? 'user' : from;
+            const directionKey = `${fromKey}-${to}`;
+            const reverseKey = `${to}-${fromKey}`;
+            
+            let directions = directionsData[directionKey] || directionsData[reverseKey];
+            
+            if (!directions) {
+                // Generate generic directions
+                directions = [
+                    `Start at ${from === 'current' ? 'your current location' : campusLocations[from].name}`,
+                    "Follow the main pathway",
+                    "Continue straight ahead",
+                    `Arrive at ${campusLocations[to].name}`
+                ];
+            }
+            
+            // Calculate path for animation
+            calculatePath(from, to);
+            
+            // Display directions
+            displayDirections(directions, to);
+            
+            // Start navigation
+            startNavigation();
+        }
+
+        // Calculate path for movement animation
+        function calculatePath(from, to) {
+            currentPath = [];
+            
+            let startPoint, endPoint;
+            
+            if (from === 'current') {
+                startPoint = userPosition;
+            } else {
+                startPoint = campusLocations[from].position;
+            }
+            
+            endPoint = campusLocations[to].position;
+            
+            // Create a simple linear path
+            const steps = 20;
+            for (let i = 0; i <= steps; i++) {
+                const progress = i / steps;
+                const x = startPoint.x + (endPoint.x - startPoint.x) * progress;
+                const y = startPoint.y + (endPoint.y - startPoint.y) * progress;
+                currentPath.push({ x, y });
+            }
+        }
+
+        // Display directions in the panel
+        function displayDirections(directions, destination) {
+            const stepList = document.getElementById('stepList');
+            stepList.innerHTML = '';
+            
+            directions.forEach((step, index) => {
+                const stepItem = document.createElement('div');
+                stepItem.className = 'step-item';
+                stepItem.id = `step-${index}`;
+                stepItem.innerHTML = `<strong>Step ${index + 1}:</strong> ${step}`;
+                stepList.appendChild(stepItem);
+            });
+            
+            // Add arrival step
+            const arrivalItem = document.createElement('div');
+            arrivalItem.className = 'step-item';
+            arrivalItem.id = `step-${directions.length}`;
+            arrivalItem.innerHTML = `<strong>Arrived!</strong> You have reached ${campusLocations[destination].name}`;
+            stepList.appendChild(arrivalItem);
+            
+            document.getElementById('directionsResult').classList.add('active');
+            highlightCurrentStep(0);
+        }
+
+        // Start navigation
+        function startNavigation() {
+            if (currentPath.length === 0) return;
+            
+            isNavigating = true;
+            currentStep = 0;
+            
+            // Update UI
+            document.getElementById('navigationStatus').style.display = 'flex';
+            document.getElementById('simulateMovement').disabled = false;
+            document.getElementById('stopNavigation').disabled = false;
+            document.getElementById('getDirections').disabled = true;
+            document.getElementById('toLocation').disabled = true;
+            document.getElementById('fromLocation').disabled = true;
+            
+            updateNavigationProgress(0, currentPath.length);
+        }
+
+        // Simulate user movement
+        function simulateMovement() {
+            if (currentPath.length === 0 || !isNavigating) return;
+            
+            // Disable simulate button during movement
+            document.getElementById('simulateMovement').disabled = true;
+            document.getElementById('simulateMovement').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Walking...';
+            
+            // Clear any existing interval
+            if (movementInterval) {
+                clearInterval(movementInterval);
+            }
+            
+            // Start movement animation
+            movementInterval = setInterval(() => {
+                if (currentStep >= currentPath.length) {
+                    // Navigation complete
+                    clearInterval(movementInterval);
+                    navigationComplete();
+                    return;
+                }
+                
+                // Move to next position
+                userPosition = currentPath[currentStep];
+                updateUserMarker();
+                updateUserPositionDisplay();
+                
+                // Update navigation progress
+                updateNavigationProgress(currentStep, currentPath.length);
+                highlightCurrentStep(Math.min(currentStep, document.querySelectorAll('.step-item').length - 1));
+                
+                currentStep++;
+            }, 500); // Move every 500ms
+        }
+
+        // Navigation complete
+        function navigationComplete() {
+            isNavigating = false;
+            
+            // Update UI
+            document.getElementById('simulateMovement').disabled = true;
+            document.getElementById('simulateMovement').innerHTML = '<i class="fas fa-walking"></i> Simulate Walk';
+            document.getElementById('stopNavigation').disabled = true;
+            
+            // Highlight final step
+            const stepItems = document.querySelectorAll('.step-item');
+            if (stepItems.length > 0) {
+                stepItems.forEach(item => item.classList.remove('active', 'completed'));
+                stepItems[stepItems.length - 1].classList.add('active');
+            }
+            
+            updateNavigationProgress(currentPath.length, currentPath.length);
+            
+            // Show completion message
+            setTimeout(() => {
+                alert('You have arrived at your destination!');
+            }, 500);
+        }
+
+        // Stop navigation
+        function stopNavigation() {
+            isNavigating = false;
+            
+            // Clear movement interval
+            if (movementInterval) {
+                clearInterval(movementInterval);
+                movementInterval = null;
+            }
+            
+            // Update UI
+            document.getElementById('navigationStatus').style.display = 'none';
+            document.getElementById('simulateMovement').disabled = true;
+            document.getElementById('stopNavigation').disabled = true;
+            document.getElementById('getDirections').disabled = false;
+            document.getElementById('toLocation').disabled = false;
+            document.getElementById('fromLocation').disabled = false;
+            
+            document.getElementById('simulateMovement').innerHTML = '<i class="fas fa-walking"></i> Simulate Walk';
+            
+            // Clear directions
+            document.getElementById('directionsResult').classList.remove('active');
+            currentPath = [];
+            currentStep = 0;
+        }
+
+        // Update navigation progress
+        function updateNavigationProgress(current, total) {
+            const progress = (current / total) * 100;
+            document.getElementById('navigationProgress').style.width = `${progress}%`;
+            document.getElementById('currentStep').textContent = `Step ${current}/${total}`;
+            document.getElementById('progressPercent').textContent = `${Math.round(progress)}%`;
+        }
+
+        // Highlight current step in directions list
+        function highlightCurrentStep(stepIndex) {
+            // Clear previous active step
+            document.querySelectorAll('.step-item').forEach(item => {
+                item.classList.remove('active', 'completed');
+            });
+            
+            // Mark previous steps as completed
+            for (let i = 0; i < stepIndex; i++) {
+                const stepItem = document.getElementById(`step-${i}`);
+                if (stepItem) stepItem.classList.add('completed');
+            }
+            
+            // Highlight current step
+            const currentStepItem = document.getElementById(`step-${stepIndex}`);
+            if (currentStepItem) currentStepItem.classList.add('active');
+        }
+
+        // Update user position display
+        function updateUserPositionDisplay() {
+            document.getElementById('userPosition').textContent = 
+                `Position: ${userPosition.x.toFixed(1)}%, ${userPosition.y.toFixed(1)}%`;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Get directions button
+            document.getElementById('getDirections').addEventListener('click', getDirections);
+            
+            // Simulate movement button
+            document.getElementById('simulateMovement').addEventListener('click', simulateMovement);
+            
+            // Stop navigation button
+            document.getElementById('stopNavigation').addEventListener('click', stopNavigation);
+            
+            // Allow clicking on map to set user position
+            document.getElementById('map').addEventListener('click', (e) => {
+                if (isNavigating) return;
+                
+                const map = document.getElementById('map');
+                const rect = map.getBoundingClientRect();
+                
+                // Calculate position relative to map
+                const x = ((e.clientX - rect.left) / rect.width) * 100;
+                const y = ((e.clientY - rect.top) / rect.height) * 100;
+                
+                userPosition = { x, y };
+                updateUserMarker();
+                updateUserPositionDisplay();
+                document.getElementById('fromLocation').value = 'current';
+            });
+            
+            // Update user position when location select changes
+            document.getElementById('fromLocation').addEventListener('change', function() {
+                if (this.value !== 'current') {
+                    const location = campusLocations[this.value];
+                    if (location) {
+                        userPosition = { x: location.position.x, y: location.position.y };
+                        updateUserMarker();
+                        updateUserPositionDisplay();
+                    }
+                }
+            });
+            
+            // Add refresh button listener for events
+            document.querySelector('#eventsContainer').addEventListener('dblclick', () => {
+                loadDataFromBackend();
+            });
+            
+            // Add refresh button listener for timetable
+            document.querySelector('#timetableContainer').addEventListener('dblclick', () => {
+                loadDataFromBackend();
+            });
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+        
+        // Expose functions to global scope for button onclick events
+        window.setDestination = setDestination;
+        window.getDirections = getDirections;
+        window.simulateMovement = simulateMovement;
+        window.stopNavigation = stopNavigation;
+        window.toggleEventReminder = toggleEventReminder;
+        window.toggleExamReminder = toggleExamReminder;
+        window.getGeminiStudyTips = getGeminiStudyTips;
+        window.getGeminiEventTips = getGeminiEventTips;
+        window.loadDataFromBackend = loadDataFromBackend;
+    </script>
+</body>
+</html>
